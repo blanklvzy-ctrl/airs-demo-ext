@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>演讲者 · AIRS 演示中心</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="presenter.css">
+</head>
+<body class="pres">
+  <header class="ph">
+    <div>
+      <div class="pk">演讲者</div>
+      <div class="pt" id="pTitle">等待主窗口…（请保持演示中心页面打开）</div>
+    </div>
+    <span class="spacer"></span>
+    <div class="clock"><div class="cl">本步用时</div><div class="cv2" id="tStep">0:00</div><div class="cs" id="tStepTarget"></div></div>
+    <div class="clock"><div class="cl">总用时</div><div class="cv2" id="tTotal">0:00</div><div class="cs" id="tTotalTarget"></div></div>
+  </header>
+
+  <div class="pbar2"><div id="pProg"></div></div>
+
+  <main class="pm">
+    <div class="pl">当前</div>
+    <div class="ptalk" id="pTalk"><span class="muted">这一页没有讲点</span></div>
+    <div id="pPromptsBox" style="display:none">
+      <div class="pl">本步提示词</div>
+      <div id="pPrompts" class="pprompts"></div>
+    </div>
+    <div class="pl">下一步</div>
+    <div class="pnext" id="pNext">-</div>
+  </main>
+
+  <footer class="pf">
+    <button id="bPrev">◀ 上一步</button>
+    <button id="bNext" class="primary">下一步 ▶</button>
+    <span class="spacer"></span>
+    <button id="bReset" class="small">重新计时</button>
+    <button id="bLang" class="small" data-noi18n>EN</button>
+  </footer>
+  <div class="steps" id="pSteps"></div>
+  <p class="small muted pnote">打开演讲者窗口后，主窗口自动切到客户视图（隐藏讲点）；关闭演讲者窗口后恢复。快捷键：← → 翻页。</p>
+
+<script src="i18n.js"></script>
+<script src="presenter.js"></script>
+</body>
+</html>

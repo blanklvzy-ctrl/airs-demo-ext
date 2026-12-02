@@ -1,7 +1,8 @@
 'use strict';
 // AIRS Demo Hub — 设置面板（并入 demo.html 的「设置」菜单）
 // 依赖 demo.js 里的全局：msg、$、esc、show、loadMeta
-// 规则：Key 只经 service worker 存进 chrome.storage.local，页面上只显示脱敏后的末 4 位；导出档案不含 Key。
+// 规则：Key 只经 service worker 存进 chrome.storage（local 或 session，见「Key 安全」），页面上只显示脱敏后的末 4 位；导出档案不含 Key。
+// Host 权限：只给填写的 Gateway 地址申请；SCM / KOI 只是打开新标签页，不需要任何权限。
 
 let SET_PROFILES = {};      // id → name
 let SET_CUR = 'default';
@@ -111,6 +112,8 @@ async function setLoadProfileData(id) {
   $('#cfgLb').value = p.configs?.lb || '';
   $('#cfgConditional').value = p.configs?.conditional || '';
   $('#cfgCache').value = p.configs?.cache || '';
+  $('#cfgCompareGuard').value = p.configs?.compareGuard || '';
+  $('#cfgCompareOpen').value = p.configs?.compareOpen || '';
   $('#scmBase').value = p.scmBase || '';
   $('#koiBase').value = p.koiBase || '';
   $('#redteamScanId').value = p.redteamScanId || '';
@@ -130,14 +133,15 @@ async function setRefreshKeys(id) {
   $('#budgetKeys').value = '';
   $('#budgetKeys').placeholder = k.budgetKeysCount ? `已保存 ${k.budgetKeysCount} 把（${k.budgetKeysMasked.join('、')}），留空不修改` : '另一把设了额度的 Security Key';
   SET_HAS_KEY = k.hasKey;
+  document.querySelectorAll('input[name=keyStore]').forEach(r => { r.checked = r.value === (k.store || 'local'); });
 }
 let SET_HAS_KEY = false;
 
 function setRefreshDots() {
-  [['#cfgGuard', '#dGuard'], ['#cfgLb', '#dLb'], ['#cfgConditional', '#dCond'], ['#cfgCache', '#dCache']]
+  [['#cfgGuard', '#dGuard'], ['#cfgLb', '#dLb'], ['#cfgConditional', '#dCond'], ['#cfgCache', '#dCache'], ['#cfgCompareGuard', '#dCmpG'], ['#cfgCompareOpen', '#dCmpO']]
     .forEach(([inp, dot]) => $(dot).classList.toggle('on', Boolean($(inp).value.trim())));
 }
-['#cfgGuard', '#cfgLb', '#cfgConditional', '#cfgCache'].forEach(s => $(s).addEventListener('input', setRefreshDots));
+['#cfgGuard', '#cfgLb', '#cfgConditional', '#cfgCache', '#cfgCompareGuard', '#cfgCompareOpen'].forEach(s => $(s).addEventListener('input', setRefreshDots));
 
 async function setRefreshConn() {
   const url = $('#gatewayUrl').value.trim();
@@ -160,6 +164,7 @@ function setReadForm() {
     configs: {
       guard: $('#cfgGuard').value.trim(), lb: $('#cfgLb').value.trim(),
       conditional: $('#cfgConditional').value.trim(), cache: $('#cfgCache').value.trim(),
+      compareGuard: $('#cfgCompareGuard').value.trim(), compareOpen: $('#cfgCompareOpen').value.trim(),
     },
     scmBase: $('#scmBase').value.trim(),
     koiBase: $('#koiBase').value.trim(),
@@ -172,6 +177,19 @@ function setReadForm() {
 }
 
 // ---------------------------------------------------------------- 保存（一个按钮完成：授权 Gateway 地址 + 存配置 + 存 Key）
+// 换了 Gateway 地址后，旧地址如果没有别的档案在用，就把它的访问权限收回
+async function setRevokeUnused(oldOrigin, newOrigin) {
+  if (!oldOrigin || oldOrigin === newOrigin) return;
+  try {
+    const { profiles } = await msg('list_profiles');
+    for (const p of profiles) {
+      const { profile } = await msg('get_profile', { id: p.id });
+      try { if (new URL(profile.gatewayBaseUrl).origin + '/*' === oldOrigin) return; } catch (e) {}
+    }
+    await chrome.permissions.remove({ origins: [oldOrigin] });
+  } catch (e) {}
+}
+
 $('#setSave').onclick = function () {
   let form;
   try { form = setReadForm(); } catch (e) { return setMsg(e.message, 'err'); }
@@ -185,6 +203,8 @@ $('#setSave').onclick = function () {
   }
   const finish = async granted => {
     try {
+      const old = await msg('get_profile', { id: SET_CUR });
+      let oldOrigin = null; try { oldOrigin = new URL(old.profile.gatewayBaseUrl).origin + '/*'; } catch (e) {}
       const r = await msg('save_profile', { id: SET_CUR, profile: form });
       if (r?.error) throw new Error(r.error);
       const keys = { profileId: SET_CUR };
@@ -192,6 +212,7 @@ $('#setSave').onclick = function () {
       if (ak) keys.apiKey = ak;
       if (bk) keys.budgetKeys = bk.split(',').map(x => x.trim()).filter(Boolean);
       if (ak || bk) await msg('save_keys_partial', keys);
+      if (granted) await setRevokeUnused(oldOrigin, origin);
       await setRefreshKeys(SET_CUR); setRefreshDots(); await setRefreshConn(); loadMeta();
       if (origin && !granted) setMsg('已保存，但没有授权访问 Gateway 地址，请求会失败；再点一次「保存设置」并在弹框里点允许', 'warn');
       else if (!form.gatewayBaseUrl || !SET_HAS_KEY) setMsg('已保存。还差：' + [!form.gatewayBaseUrl && 'Gateway 地址', !SET_HAS_KEY && 'API Key'].filter(Boolean).join('、'), 'warn');
@@ -201,6 +222,37 @@ $('#setSave').onclick = function () {
   // chrome.permissions.request 必须在点击事件里同步调用；已授权的地址不会再弹框
   if (origin) chrome.permissions.request({ origins: [origin] }, granted => finish(Boolean(granted)));
   else finish(false);
+};
+
+// ---------------------------------------------------------------- Key 安全：存储位置 + 一键清除
+document.querySelectorAll('input[name=keyStore]').forEach(r => r.onchange = async () => {
+  if (!r.checked) return;
+  const res = await msg('set_key_store', { store: r.value });
+  if (res?.error) return setMsg('切换失败：' + res.error, 'err');
+  await setRefreshKeys(SET_CUR); loadMeta();
+  setMsg(res.store === 'session' ? '已切换：Key 只保存在本次浏览器会话，关闭 Chrome 后需要重新填写' : '已切换：Key 保存在本机浏览器', 'ok');
+});
+
+let SET_CLR_ARMED = 0;
+$('#btnClear').onclick = async () => {
+  const options = { keys: $('#clrKeys').checked, stats: $('#clrStats').checked, recordings: $('#clrRecs').checked };
+  if (!options.keys && !options.stats && !options.recordings) { $('#clrMsg').textContent = '没有勾选要清除的内容'; return; }
+  if (Date.now() - SET_CLR_ARMED > 3000) {
+    SET_CLR_ARMED = Date.now();
+    $('#btnClear').textContent = '再点一次确认清除';
+    $('#btnClear').classList.add('danger');
+    setTimeout(() => { $('#btnClear').textContent = '清除所选'; $('#btnClear').classList.remove('danger'); }, 3000);
+    return;
+  }
+  SET_CLR_ARMED = 0;
+  $('#btnClear').textContent = '清除所选'; $('#btnClear').classList.remove('danger');
+  const r = await msg('clear_demo_data', { options });
+  if (r?.error) { $('#clrMsg').textContent = '清除失败：' + r.error; return; }
+  $('#clrMsg').textContent = '已清除：' + r.cleared.join('、');
+  await setRefreshKeys(SET_CUR); await setRefreshConn(); loadMeta();
+  if (typeof refreshStats === 'function') refreshStats();
+  if (typeof dashRefresh === 'function') dashRefresh();
+  if (options.stats && typeof LIVE_RUN !== 'undefined') { LIVE_RUN = null; if (typeof rLoad === 'function') rLoad(); }
 };
 
 // ---------------------------------------------------------------- 进入设置页时加载

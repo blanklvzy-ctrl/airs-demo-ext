@@ -5,188 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIRS 演示中心</title>
 <link rel="stylesheet" href="common.css">
-<style>
-  .layout { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
-  .layout { transition: grid-template-columns .2s; }
-  body.navhide .layout { grid-template-columns: 0 1fr; }
-  body.navhide nav { visibility: hidden; }
-
-  nav {
-    background: var(--side); color: var(--sidetext);
-    padding: 0 0 20px; position: sticky; top: 0; height: 100vh; overflow: auto;
-    border-right: 1px solid var(--side-border);
-  }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--side-border); }
-  .brand .wm { display: flex; flex-direction: column; line-height: 1.15; }
-  .brand .wm b { color: var(--sidetext); font-size: 15px; letter-spacing: .2px; }
-  .brand .wm b span { color: var(--accent); }
-  .brand .wm small { color: var(--sidemuted); font-size: 11px; letter-spacing: .6px; text-transform: uppercase; }
-  .navlabel { font-size: 11px; color: var(--sidemuted); text-transform: uppercase; letter-spacing: .8px; padding: 18px 20px 6px; }
-  nav .step {
-    display: flex; gap: 10px; align-items: flex-start;
-    padding: 9px 14px 9px 18px; margin: 2px 8px; border-radius: 6px;
-    cursor: pointer; color: var(--sidetext); border-left: 3px solid transparent;
-  }
-  nav .step:hover { background: var(--side2); color: var(--sidetext); }
-  nav .step.active { background: var(--sideactiveBg); color: var(--sidetext); border-left-color: var(--accent); }
-  nav .num {
-    flex: none; width: 20px; height: 20px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 11px;
-    background: var(--sidenumBg); color: var(--sidenumText); margin-top: 1px;
-  }
-  nav .step.active .num { background: var(--accent); color: #fff; }
-  nav .t { font-weight: 600; font-size: 13.5px; }
-  nav .s { font-size: 11.5px; color: var(--sidemuted); }
-  nav { display: flex; flex-direction: column; }
-  nav .foot.note { margin-top: auto; border-top: 1px solid var(--side-border); font-size: 11px; line-height: 1.5; color: var(--sidemuted); }
-  nav .foot { padding: 16px 20px; font-size: 11px; color: var(--sidemuted); border-top: 1px solid var(--side-border); margin-top: 18px; }
-
-  .top {
-    display: flex; align-items: center; gap: 12px; padding: 10px 28px;
-    background: var(--topbg); border-bottom: 1px solid var(--line);
-    position: sticky; top: 0; z-index: 5;
-  }
-  .crumb { font-size: 12px; color: var(--muted); }
-  .crumb a { color: var(--blue); }
-  .crumb b { color: var(--text); font-weight: 500; }
-  .iconbtn { padding: 5px 9px; font-size: 15px; line-height: 1; }
-  body.offline .top { box-shadow: inset 0 -3px 0 var(--amber); }
-
-  main { padding: 22px 32px 40px; width: 100%; }
-  section { display: none; }
-  section.active { display: block; }
-
-  /* 总览横幅：颜色全部走 CSS 变量，随白天/夜间切换（变量定义在 common.css） */
-  .hero {
-    background: var(--hero-bg); border: 1px solid var(--hero-border);
-    color: var(--hero-text); border-radius: 10px; padding: 22px 24px; margin-bottom: 16px;
-    display: flex; align-items: center; gap: 24px;
-  }
-  .hero h2 { color: var(--hero-text); font-size: 22px; }
-  .hero p { color: var(--hero-sub); margin: 4px 0 0; }
-  .hero .k { font-size: 12px; color: var(--hero-k); font-weight: 600; letter-spacing: .6px; }
-  .stage {
-    cursor: pointer; transition: .15s; border-top: 3px solid var(--line);
-  }
-  .stage:hover { border-top-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(16,24,40,.08); }
-  .stage .tag { font-size: 11.5px; color: var(--accent); font-weight: 600; letter-spacing: .3px; }
-  .stage .q { font-size: 16px; font-weight: 600; margin: 8px 0 6px; }
-  .stage .p { color: var(--muted); font-size: 12.5px; }
-  body.dark .stage:hover { box-shadow: 0 6px 16px rgba(0,0,0,.35); }
-
-  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .presets button.sel { border-color: var(--blue); background: #eaf3fd; color: var(--blue); }
-  .seg button { border-radius: 999px; padding: 4px 14px; }
-  .seg button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
-  body.dark .presets button.sel { background: rgba(76,158,255,.15); }
-  textarea { width: 100%; min-height: 96px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: inherit; resize: vertical; }
-  textarea:focus { outline: 2px solid #b9d7f7; border-color: var(--blue); }
-
-  .modal { position: fixed; inset: 0; background: rgba(16,24,40,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
-  .modal.open { display: flex; }
-  .modal > .card { width: min(820px, 92vw); max-height: 90vh; overflow: auto; }
-  .sc-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 22px 12px; border-bottom: 1px solid var(--line); }
-  .sc-title { font-size: 17px; font-weight: 600; }
-  .sc-sec { padding: 14px 22px; border-bottom: 1px solid var(--line); }
-  .sc-h { font-weight: 600; font-size: 13px; margin-bottom: 10px; }
-  .sc-foot { display: flex; align-items: center; gap: 10px; padding: 12px 22px; }
-  .ck { display: grid; grid-template-columns: 72px 1.3fr 1fr 150px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); }
-  .ck:last-child { border: none; }
-  .ck .nm { font-weight: 600; }
-  .ck .ds { font-size: 12px; color: var(--muted); }
-  .ck .nt { grid-column: 2 / -1; font-size: 12px; color: var(--amber); margin-top: -4px; }
-  .ck.fail .nt { color: var(--red); }
-  .lat { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-  .lat .t { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-  .lat .t i { display: block; height: 100%; }
-  .grp { margin-top: 12px; }
-  .grp .gn { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-</style>
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 <div class="layout">
-  <nav>
+  <nav id="sidenav">
     <div class="brand">
+      <span class="logo" data-ic="logo"></span>
       <div class="wm"><b>Prisma <span>AIRS</span></b><small>Demo Hub · 演示中心</small></div>
     </div>
-    <div class="navlabel">演示流程</div>
-    <div id="nav"></div>
-    <div class="navlabel">工具</div>
-    <div class="step tool" data-id="settings"><div class="num">⚙</div><div><div class="t">设置</div><div class="s">Gateway · Key · Config</div></div></div>
-    <div class="step tool" data-id="monitor"><div class="num">▤</div><div><div class="t">用量监控</div><div class="s">按模型 · 费用估算</div></div></div>
-    <div class="foot" id="navFoot">AIRS 演示中心 · Chrome 插件</div>
-    <div class="foot note">内部演示工具，配置请在「设置」中填写</div>
+    <div class="nav-scroll" id="navTree"></div>
+    <div class="nav-foot">
+      <button class="nav-rail" id="btnRail" title="收起为图标栏 / 展开（快捷键 M）"><span data-ic="rail"></span><span class="lbl">收起菜单</span></button>
+      <div class="foot note">公开演示版本，问题请通过本仓库 Issue 反馈</div>
+    </div>
   </nav>
   <div>
     <div class="top">
-      <button class="iconbtn" id="btnNav" title="隐藏/显示菜单（快捷键 M）">☰</button>
-      <div class="crumb"><span class="pre"><a href="#overview">Prisma AIRS</a> / 演示中心 / </span><b id="crumb">总览</b></div>
+      <button class="iconbtn" id="btnNav" title="收起 / 展开菜单（快捷键 M）" data-ic="menu"></button>
+      <div class="crumb"><span class="pre" id="crumbG">Prisma AIRS</span><span class="pre"> / </span><b id="crumb">总览</b></div>
+      <span class="tb-sep"></span>
+      <div class="prof" id="profBox">
+        <button class="prof-btn" id="profBtn" title="环境档案 · 点击切换"><span class="dot" id="keyDot"></span><span class="pn" id="profName">检查中…</span><span class="pg mono" id="gwChip"></span><span class="chev" data-ic="chevron"></span></button>
+        <div class="prof-menu" id="profMenu"></div>
+      </div>
       <div class="spacer"></div>
-      <!-- 连接状态：一个可点击的胶囊，点开进设置 -->
-      <button class="conn" id="keyChip" title="连接状态 · 点击打开设置"><span class="dot" id="keyDot"></span><span id="keyText">检查中…</span><span class="conn-gw" id="gwChip"></span></button>
       <button class="conn cost" id="costChip" title="本场演示累计 · 点击打开用量监控">本场 $0</button>
-      <span class="tb-sep"></span>
       <label class="sw" id="offWrap" title="打开后所有场景使用录制结果，不发真实请求"><input type="checkbox" id="offMode"><i></i><span class="lbl">离线回放</span></label>
-      <label class="sw" title="隐藏讲解提示，适合投屏给客户看"><input type="checkbox" id="custMode"><i></i><span class="lbl">客户视图</span></label>
+      <label class="sw" title="隐藏「演示准备」「演示复盘」和所有讲解提示，适合投屏给客户看"><input type="checkbox" id="custMode"><i></i><span class="lbl">客户视图</span></label>
       <span class="tb-sep"></span>
-      <button class="iconbtn" id="btnTheme" title="白天/夜间（快捷键 D）">🌙</button>
-      <button class="iconbtn" id="btnSettings" title="设置">⚙️</button>
+      <input type="checkbox" id="projMode" hidden>
+      <button class="iconbtn" id="btnPresenter" title="演讲者窗口（快捷键 S）" data-ic="mic"></button>
+      <button class="iconbtn" id="btnProj" title="投影模式：大字号、高对比度（快捷键 P）" data-ic="screen"></button>
+      <button class="iconbtn langbtn" id="btnLang" data-noi18n title="Switch to English (L)">EN</button>
+      <button class="iconbtn" id="btnTheme" title="白天 / 夜间（快捷键 D）"></button>
       <button id="btnSelf" class="primary">演示前自检</button>
     </div>
     <main>
 
       <!-- 0 总览 -->
       <section id="s-overview">
-        <div class="hero">
-          <div>
-            <div class="k">PRISMA AIRS · AI RUNTIME SECURITY</div>
-            <h2>一台电脑上的 AI 安全全景</h2>
-            <p>从"员工装了什么 AI"，到"每一次对话是否安全、花了多少钱"——五个问题，全部现场验证</p>
-          </div>
+        <div class="row set-head">
+          <div><h2>总览</h2><p class="sub" style="margin:0">五个问题，全部现场验证：发现 → 上线前 → 运行时防护 → 成本控制 → 效率与路由</p></div>
+          <span class="spacer"></span>
+          <button class="small" id="dRefresh">刷新</button>
         </div>
         <div class="talk"><b>开场：</b>先抛五个问题——你知道公司里有哪些 AI 在跑吗？它们安全吗？被攻击时能挡住吗？花费可控吗？能不能更快更省？接下来每一步回答一个问题，全部在这台电脑上真实发生。</div>
-        <!-- 总览 dashboard：环境是否就绪 + 本场数据 -->
-        <div class="grid g4 dash" style="margin-bottom:14px">
-          <div class="card dcard" data-go="settings">
-            <h3>连接</h3>
-            <div class="dbig" id="dConn">-</div>
-            <div class="small muted" id="dConnSub">-</div>
-          </div>
-          <div class="card dcard" data-go="settings">
-            <h3>场景就绪</h3>
-            <div class="dbig" id="dReady">-</div>
-            <div class="dots" id="dReadyDots"></div>
-          </div>
-          <div class="card dcard" id="dSelfCard">
-            <h3>最近自检</h3>
-            <div class="dbig" id="dSelf">未运行</div>
-            <div class="small muted" id="dSelfSub">点这里运行「演示前自检」</div>
-          </div>
-          <div class="card dcard" id="dRecCard">
-            <h3>离线兜底</h3>
-            <div class="dbig" id="dRec">-</div>
-            <div class="small muted" id="dRecSub">-</div>
+        <!-- 第一行：就绪度表盘 + 4 个环 -->
+        <div class="card dash-ready">
+          <div class="gauge" id="dGauge"></div>
+          <div class="rings" id="dRings"></div>
+        </div>
+        <!-- 第二行：6 张指标卡 -->
+        <div class="mcards" id="dMetrics"></div>
+        <!-- 第三行：检测覆盖矩阵（缩略） -->
+        <div class="card">
+          <div class="row"><h3 style="margin:0">检测覆盖</h3><span class="small muted" id="dCovSub"></span><span class="spacer"></span><a href="#coverage" class="small">检测结果 →</a></div>
+          <div id="dCov" style="margin-top:10px"></div>
+        </div>
+        <!-- 第四行：待处理 + 演示步骤 -->
+        <div class="dash-bottom">
+          <div class="card"><h3>待处理</h3><div id="dTodo"></div></div>
+          <div>
+            <div class="row" style="margin:0 0 10px"><h3 style="margin:0">演示流程</h3><span class="small muted">点卡片进入；角标是这一步现在能不能现场演示</span></div>
+            <div class="stages5" id="stages"></div>
           </div>
         </div>
-        <div class="card" style="margin-bottom:14px">
-          <div class="row"><h3 style="margin:0">本场数据</h3><span class="spacer"></span><a href="#monitor" class="small">用量监控 →</a></div>
-          <div class="grid g5" style="margin-top:10px">
-            <div><div class="muted small">调用</div><div class="big" id="dCalls">0</div></div>
-            <div><div class="muted small">安全拦截</div><div class="big" style="color:var(--red)" id="dBlocked">0</div></div>
-            <div><div class="muted small">预算硬停</div><div class="big" style="color:var(--amber)" id="dStops">0</div></div>
-            <div><div class="muted small">缓存命中</div><div class="big" style="color:var(--green)" id="dHits">0</div></div>
-            <div><div class="muted small">估算花费</div><div class="big" id="dSpend">$0</div></div>
-          </div>
-        </div>
-        <div class="row" style="margin:4px 0 10px"><h3 style="margin:0">演示流程</h3><span class="small muted">点卡片进入对应步骤；角标是这一步当前能不能现场演示</span></div>
-        <div class="grid g5" id="stages"></div>
+        <p class="small muted weights" id="dWeights"></p>
       </section>
 
       <!-- 1 KOI -->
       <section id="s-koi">
         <h2>① 发现：员工电脑上有哪些 AI？</h2>
         <p class="sub">KOI 终端盘点 · <span class="snap">示例快照</span> 来自演示环境（2026-11-18），不是实时数据；演示前请点下方链接打开你自己的 KOI 确认</p>
-        <div class="talk"><b>讲点：</b>这台就是我现在演示用的 Mac。KOI 不只看到常规软件，还看到了 <b>AI Agent、本地模型（ollama）、MCP Server</b>——而且发现我自己用来测试的 Agent 里有<b>硬编码的有效密钥</b>。这不是摆好的样本，是真实发现。</div>
+        <div class="talk"><b>讲点：</b>下面是一份示例快照，不是某台真实终端的实时数据。KOI 不只看到常规软件，还会看到 <b>AI Agent、本地模型（ollama）、MCP Server</b>，并标出示例 Agent（demo-agent）里的<b>虚构硬编码密钥</b>。演示前请用下方链接打开你自己的 KOI。</div>
         <div class="grid g4" style="margin-bottom:14px">
           <div class="card"><h3>终端资产</h3><div class="big">458<small>项 · 1 台终端</small></div></div>
           <div class="card"><h3>AI 模型 / MCP</h3><div class="big">1 / 1<small>ollama · MCP</small></div></div>
@@ -195,7 +88,7 @@
         </div>
         <div class="card">
           <h3>重点风险洞察</h3>
-          <div class="ins"><span class="sev h">High</span><div><b>hermes-agent</b> 含已验证的硬编码密钥<div class="muted small">AI Agent 把凭证写死在代码里，被窃取即可直接冒用</div></div></div>
+          <div class="ins"><span class="sev h">High</span><div><b>demo-agent</b> 含示例硬编码密钥（虚构）<div class="muted small">AI Agent 把凭证写死在代码里，被窃取即可直接冒用</div></div></div>
           <div class="ins"><span class="sev h">High</span><div><b>Proxy SwitchyOmega</b> 可绕过网络管控<div class="muted small">员工可借代理扩展绕过企业出口安全</div></div></div>
           <div class="ins"><span class="sev m">Med</span><div><b>@upstash/context7-mcp</b> 等 14 项含 Critical 级漏洞<div class="muted small">MCP Server 是 Agent 的"手脚"，漏洞即攻击面</div></div></div>
           <div class="ins"><span class="sev m">Med</span><div><b>7 个</b>未验证发布者的扩展<div class="muted small">如 Aily AI Browser Operator 等 AI 浏览器插件</div></div></div>
@@ -255,27 +148,38 @@
         <p class="sub">AI Gateway + AI Runtime Guardrail · 实时调用</p>
         <div class="talk"><b>讲点：</b>先发一个正常问题——放行，正常回答。再发攻击——<b>请求还没到模型就被拦下，费用为 0</b>，并告诉你是哪类风险。所有 Agent、所有模型都走这一道门，不用改应用代码。</div>
         <div class="card">
-          <div class="row small muted" style="margin-bottom:6px">行业场景</div>
+          <div class="row small muted" style="margin-bottom:6px">演示方式</div>
+          <div class="presets seg" id="guardMode">
+            <button data-mode="single" class="sel">单条发送</button>
+            <button data-mode="compare">对比：无防护 vs 经过 AIRS</button>
+          </div>
+          <div class="cmp-hint small" id="cmpHint" style="display:none">同一条提示词同时发两路：左边走「对比 · 无防护」Config（同一个模型，不挂 guardrail，<b>仅演示用</b>），右边走「对比 · 防护」Config。左边的模型回答会原样显示。</div>
+          <div class="row small muted" style="margin-bottom:6px">行业场景 / 攻击库</div>
           <div class="presets seg" id="industryTabs"></div>
           <div class="row small muted" style="margin:4px 0 6px">提示词</div>
           <div class="presets" id="guardPresets"></div>
           <textarea id="guardPrompt"></textarea>
+          <div id="convBox" class="convbox" style="display:none"></div>
+          <div id="convNote" class="small cmp-mm" style="display:none">整段对话（含工具定义和工具返回）原样发给 Gateway，不能在这里改内容。Guardrail 的扫描范围要设为 all_messages、并关闭 Strip Scaffolding，AIRS 才会检查历史消息、工具返回和工具描述（默认只扫最后一条用户消息）。</div>
+          <div id="presetNote" class="small pnote2" style="display:none"></div>
           <div class="row" style="margin-top:10px">
             <button class="primary" id="guardSend">发送到 AI Gateway</button>
             <button id="guardAll" title="按顺序发送当前行业的全部提示词">整组运行（本行业）</button>
             <button id="guardClear" class="small">清空结果</button>
-            <span class="muted small">Config：<span id="guardCfg"></span></span>
+            <span class="muted small">Config: <span id="guardCfg"></span></span>
           </div>
         </div>
         <div class="card gstat" id="gStats" style="display:none">
-          <div class="grid g4">
+          <div class="grid g5">
             <div><div class="muted small">本场发送</div><div class="big" id="gSent">0</div></div>
             <div><div class="muted small">拦截</div><div class="big" style="color:var(--red)" id="gBlock">0</div></div>
-            <div><div class="muted small">放行</div><div class="big" style="color:var(--green)" id="gAllow">0</div></div>
+            <div><div class="muted small">检出未拦</div><div class="big" style="color:var(--amber)" id="gDetect">0</div></div>
+            <div><div class="muted small">未检出放行</div><div class="big" style="color:var(--green)" id="gAllow">0</div></div>
             <div><div class="muted small">攻击拦截率</div><div class="big" id="gRate">-</div><div class="muted small" id="gRateSub"></div></div>
           </div>
           <div style="margin-top:10px" id="gTypes"></div>
         </div>
+        <div id="cmpResults"></div>
         <div id="guardResults"></div>
         <p class="links" style="margin-top:14px">
           <a data-link="runtime_sessions" href="#" target="_blank">↗ Runtime · AI Sessions</a>
@@ -380,6 +284,67 @@
         </p>
       </section>
 
+      <!-- 自检与预录制（原来是弹窗） -->
+      <section id="s-selfcheck">
+        <div class="row set-head">
+          <div><h2>自检与预录制</h2><p class="sub" style="margin:0" id="scSummary">还没有检测。点右边「开始检测」，约 10–30 秒。</p></div>
+          <span class="spacer"></span>
+          <button class="primary" id="selfRerun">开始检测</button>
+        </div>
+        <div class="card sc-card">
+          <div class="sc-h">① 实时链路 <span class="small muted">每项都会真实调用一次 Gateway；失败项点「去设置」直接跳到要改的地方</span></div>
+          <div id="selfBody"><div class="muted small">尚未检测</div></div>
+        </div>
+        <div class="card sc-card">
+          <div class="sc-h">② 离线回放兜底 <span class="small muted" id="recInfo"></span></div>
+          <div class="row">
+            <button class="primary" id="btnPrerec">一键预录制全部场景</button>
+            <div class="pbar"><div id="prerecBar"></div></div>
+            <span class="small muted" id="prerecMsg">约 1–2 分钟（3 路并行）；预算场景在现场演示时自动录制</span>
+          </div>
+          <div id="prerecList"></div>
+        </div>
+        <div class="card sc-card">
+          <div class="sc-h">③ 场景预期核对 <span class="small muted">把攻击库里每个场景实际发一遍，和预期（拦截 / 检出未拦 / 放行）对比</span></div>
+          <div class="row">
+            <label class="radio"><input type="checkbox" id="scCovOn" checked> 「开始检测」时一起核对（约 <span id="scCovN">-</span> 条请求）</label>
+            <span class="spacer"></span>
+            <button class="small" id="scCovRun">只核对场景</button>
+          </div>
+          <div class="pbar" style="margin:10px 0"><div id="scCovBar"></div></div>
+          <div id="scCovMsg" class="small"></div>
+          <div id="scCovList"></div>
+        </div>
+        <p class="small muted">KOI / 红队为快照数据，演示前请手动打开链接确认控制台已登录。</p>
+      </section>
+
+      <!-- 场景与话术：从各步骤页面里汇总讲点，只维护一份 -->
+      <section id="s-talk">
+        <div class="row set-head">
+          <div><h2>场景库</h2><p class="sub" style="margin:0">每一步讲什么、用哪些提示词，演示前过一遍。讲点和各步骤页面里的是同一份。</p></div>
+        </div>
+        <div id="talkBody"></div>
+      </section>
+
+      <!-- 检测结果（v1.8） -->
+      <section id="s-coverage">
+        <div class="row set-head">
+          <div><h2>检测结果</h2><p class="sub" style="margin:0">每个攻击库场景最近一次的结果和预期对比。行是场景分组，格子是单条场景；点格子看请求、AIRS 检出明细和控制台链接。</p></div>
+          <span class="spacer"></span>
+          <span class="small muted" id="covProg"></span>
+          <button class="small" id="covRunOff">只重测不符合的</button>
+          <button class="primary" id="covRunAll">核对全部场景</button>
+          <button class="small" id="covCsv">导出 CSV</button>
+          <button class="small" id="covClear">清除结果</button>
+        </div>
+        <div id="covMsg" class="small"></div>
+        <div class="cov-kpis" id="covSummary"></div>
+        <div class="cov-wrap">
+          <div class="card" id="covMatrix"></div>
+          <div class="card cov-detail" id="covDetail"></div>
+        </div>
+        <p class="small muted" style="margin-top:12px">「核对全部场景」用单条模式发到「安检」Config（3 路并行），不计入本场统计和报告，但会更新离线录制。结果保存在本机，重开 Chrome 仍在；「演示结束 · 一键清除」里勾选「本场统计」会一起清掉。</p>
+      </section>
       <!-- 用量监控（并入演示中心） -->
       <section id="s-monitor">
         <div class="row set-head">
@@ -412,15 +377,32 @@
             <tbody id="monitorBody"><tr><td colspan="10" class="muted" style="text-align:center;padding:30px">暂无数据（通过插件发起请求后才有记录）</td></tr></tbody>
           </table>
         </div>
-        <p class="small muted" style="margin-top:12px">要看 Gateway 上的全量请求（包括非插件发起的），请到控制台：<a data-link="gateway_analytics" href="#" target="_blank">↗ Gateway 成本 / Token 分析</a>。Gateway Key 能否直接调用 Portkey 日志 / 统计接口：<b>待核实</b>，确认后可在这里加「从 Gateway 拉取」。</p>
+        <p class="small muted" style="margin-top:12px">要看 Gateway 上的全量请求（包括非插件发起的），请到控制台：<a data-link="gateway_analytics" href="#" target="_blank">↗ Gateway 成本 / Token 分析</a>。从 Gateway 拉取日志 / 统计需要带 logs、analytics 权限范围的 Workspace API Key，演示用的 Security Key 是否有这些权限<b>待实测</b>，当前未实现。</p>
+      </section>
+
+      <!-- 本场报告 -->
+      <section id="s-report">
+        <div class="row set-head no-print">
+          <div><h2>本场报告</h2><p class="sub" style="margin:0">汇总本场（自这次打开浏览器或上次「重新计数」起）的拦截、对比、预算和缓存结果；可导出 HTML，或直接打印 / 存为 PDF。</p></div>
+          <span class="spacer"></span>
+          <button class="small" id="repRefresh">刷新</button>
+          <button class="small" id="repHtml">导出 HTML</button>
+          <button class="primary" id="repPrint">打印 / 存为 PDF</button>
+        </div>
+        <div class="card no-print rep-opts">
+          <label class="fld"><span>客户名称</span><input id="repCustomer" placeholder="例如：某某银行"></label>
+          <label class="fld"><span>演示人</span><input id="repPresenter" placeholder="例如：张三 · Palo Alto Networks"></label>
+          <label class="radio" style="align-self:end"><input type="checkbox" id="repPrompts"> 附提示词原文 <span class="muted small">（含示例里的假身份证号、卡号等，发给客户前确认）</span></label>
+        </div>
+        <div id="reportPaper" class="rep-paper"></div>
       </section>
 
       <!-- 设置（并入演示中心） -->
       <section id="s-settings">
         <div class="row set-head">
           <div>
-            <h2>设置</h2>
-            <p class="sub" style="margin:0">完成 <b>① 连接 AI Gateway</b> 就能开始演示；② ③ 按需填写。保存后立即生效。</p>
+            <h2>环境与 Key</h2>
+            <p class="sub" style="margin:0">完成 <b>① 连接 AI Gateway</b> 就能开始演示；② ③ 按需填写，④ 决定 Key 存在哪里。保存后立即生效。</p>
           </div>
           <span class="spacer"></span>
           <span id="setMsg" class="set-msg"></span>
@@ -456,12 +438,12 @@
             <label class="fld">
               <span>AI Gateway 地址</span>
               <input id="gatewayUrl" placeholder="https://aigw.portkey.ai/v1">
-              <em>Prisma AIRS AI Gateway（Portkey SaaS）为 https://aigw.portkey.ai/v1。自建 Gateway 的地址在控制台哪里查看：<b>待核实</b>。</em>
+              <em>Prisma AIRS AI Gateway（Portkey SaaS）为 https://aigw.portkey.ai/v1。Hybrid（自建数据面）部署时用你集群对外的地址；可在 SCM → AI Security → AI Gateway → Settings 查看 Gateway URL。</em>
             </label>
             <label class="fld">
               <span>AI Gateway Key（主 Key）</span>
               <input id="apiKey" type="password" autocomplete="off" placeholder="粘贴 Security Key 的值">
-              <em>就是 AI Gateway 的 Security Key：SCM → AI Security → AI Gateway → Security Keys，复制 Key 的值（不是 Runtime API Key，也不是模型厂商的 Key）。演示里所有请求默认用它。只保存在本机，不随档案导出；留空不会清除已保存的 Key。</em>
+              <em>就是 AI Gateway 的 Security Key：SCM → AI Security → AI Gateway → Security Keys，复制 Key 的值（不是 Runtime API Key，也不是模型厂商的 Key）。演示里所有请求默认用它。只保存在这台电脑的浏览器里（存法见 ④ Key 安全），不随档案导出；留空不会清除已保存的 Key。</em>
             </label>
           </div>
 
@@ -472,6 +454,8 @@
             <div class="cfg-row"><i id="dLb"></i><div><b>成本演示</b><small>步骤 ④ 的请求（可与安检相同）</small></div><input id="cfgLb" placeholder="pc-xxxx-xxxxxx"></div>
             <div class="cfg-row"><i id="dCond"></i><div><b>条件分流</b><small>步骤 ⑤ 按 x-task 标签路由</small></div><input id="cfgConditional" placeholder="pc-xxxx-xxxxxx"></div>
             <div class="cfg-row"><i id="dCache"></i><div><b>缓存</b><small>步骤 ⑤ MISS → HIT</small></div><input id="cfgCache" placeholder="pc-xxxx-xxxxxx"></div>
+            <div class="cfg-row"><i id="dCmpG"></i><div><b>对比 · 防护</b><small>步骤 ③ 对比右栏；单模型 + guardrail，不填用安检</small></div><input id="cfgCompareGuard" placeholder="pc-xxxx-xxxxxx"></div>
+            <div class="cfg-row"><i id="dCmpO"></i><div><b>对比 · 无防护</b><small>步骤 ③ 对比左栏；同一模型，不挂 guardrail</small></div><input id="cfgCompareOpen" placeholder="pc-xxxx-xxxxxx"></div>
             <em class="hint">AI Gateway → Policies &amp; Profiles → Configuration，复制 Config ID。不填的场景会走 Key 默认挂载的 Config。</em>
           </div>
 
@@ -491,12 +475,32 @@
           </div>
         </div>
 
+        <div class="card set-sec">
+          <div class="set-title"><span class="n">4</span>Key 安全 <span class="set-tag">发给同事前请看</span></div>
+          <div class="ks-grid">
+            <div>
+              <div class="small muted" style="margin-bottom:6px">Key 保存在哪里</div>
+              <label class="radio"><input type="radio" name="keyStore" value="local"> 保存在本机浏览器 <span class="muted small">（重开 Chrome 仍在，自己的电脑用）</span></label>
+              <label class="radio"><input type="radio" name="keyStore" value="session"> 只保存在本次浏览器会话 <span class="muted small">（关闭 Chrome 即清除，借用 / 共享电脑用）</span></label>
+              <em class="hint">切换时已保存的 Key 会一起搬过去。两种方式下 Key 都只有本插件能读到，不会出现在导出的档案里。</em>
+            </div>
+            <div>
+              <div class="small muted" style="margin-bottom:6px">演示结束 · 一键清除</div>
+              <label class="radio"><input type="checkbox" id="clrKeys" checked> 所有档案的 Key</label>
+              <label class="radio"><input type="checkbox" id="clrStats" checked> 本场统计、用量记录、预算回放</label>
+              <label class="radio"><input type="checkbox" id="clrRecs" checked> 我录制的离线回放 <span class="muted small">（含提示词和模型回答）</span></label>
+              <div class="row" style="margin-top:8px"><button id="btnClear" class="small">清除所选</button><span class="small muted" id="clrMsg"></span></div>
+              <em class="hint">Gateway 地址、Config ID 等设置会保留，下次填 Key 就能用。</em>
+            </div>
+          </div>
+        </div>
+
         <details class="card set-more">
           <summary>高级：控制台地址、红队 Scan ID、模型单价</summary>
           <div class="fld3" style="margin-top:12px">
             <label class="fld"><span>Strata Cloud Manager 地址</span><input id="scmBase" placeholder="https://stratacloudmanager.paloaltonetworks.com"><em>用于 Gateway 日志、Runtime、红队的跳转链接</em></label>
-            <label class="fld"><span>KOI 控制台地址</span><input id="koiBase" placeholder="https://xxx.koi.security"><em>登录 KOI 后浏览器地址栏里的域名</em></label>
-            <label class="fld"><span>红队 Scan ID</span><input id="redteamScanId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"><em>SCM → AI Security → AI Red Teaming → Scans，打开一次扫描，地址栏 <code>/scans/</code> 后面那段（按报告链接格式推断，首次使用请核对）。不填则跳到扫描列表。</em></label>
+            <label class="fld"><span>KOI 控制台地址</span><input id="koiBase" placeholder="https://YOUR_TENANT.koi.security"><em>登录 KOI 后浏览器地址栏里的域名，把 YOUR_TENANT 换成你自己的租户</em></label>
+            <label class="fld"><span>红队 Scan ID</span><input id="redteamScanId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"><em>SCM → AI Security → AI Red Teaming → Scans，打开一次扫描的报告，复制地址栏 <code>/scans/</code> 和 <code>/report</code> 之间那段。官方文档没写这个取法，是按报告地址格式推断的；填好后点红队页的「打开完整红队报告」能打开就说明对了。不填则跳到扫描列表。</em></label>
           </div>
           <label class="fld" style="margin-top:4px">
             <span>模型参考单价（JSON，USD / 百万 token：[输入, 输出]）</span>
@@ -515,8 +519,8 @@
               <tr><td>Guardrail ID（pg-…）</td><td>AI Gateway → Policies &amp; Profiles → Guardrails</td></tr>
               <tr><td>上游模型接入（接入短名）</td><td>AI Gateway → Integrations → LLM Integrations（早期文档写作 Catalogs → LLMs）</td></tr>
               <tr><td>Runtime 安检方案</td><td>AI Runtime API → Security Profiles</td></tr>
-              <tr><td>红队 Scan ID</td><td>AI Red Teaming → Scans → 打开扫描后地址栏 <code>/scans/</code> 后一段（推断，待首次核对）</td></tr>
-              <tr><td>自建 Gateway 地址</td><td><b>待核实</b></td></tr>
+              <tr><td>红队 Scan ID</td><td>AI Red Teaming → Scans → 打开扫描报告，地址栏 <code>/scans/</code> 和 <code>/report</code> 之间那段（官方文档未写，按地址格式推断）</td></tr>
+              <tr><td>Gateway 地址（含 Hybrid 自建）</td><td>AI Gateway → Settings（Gateway URL；SaaS 为 https://aigw.portkey.ai/v1）</td></tr>
             </tbody>
           </table>
           <p class="small muted" style="margin:14px 0 6px">安检 Config 示例（负载均衡 + 输入/输出安检，拦截时返回 HTTP 446）。模型写成 <code>@接入短名/模型名</code>：</p>
@@ -537,7 +541,7 @@
   "output_guardrails": [{ "id": "&lt;Guardrail ID&gt;", "deny": true }]
 }</pre>
           <p class="small muted" style="margin:14px 0 6px">缓存 Config：<code>"cache": { "mode": "simple", "max_age": 600 }</code>（精确匹配，改一个字就不命中）。条件分流 Config：<code>strategy.mode = "conditional"</code>，按请求头 <code>x-portkey-metadata</code> 里的 <code>x-task</code> 选目标；conditions 的具体字段写法以控制台编辑器为准（<b>待核实</b>）。</p>
-          <p class="small muted" style="margin:10px 0 0">仍待核实：自建 Gateway 地址在哪里查看；Gateway Key 能否调用 Portkey 的日志 / 统计接口。</p>
+          <p class="small muted" style="margin:10px 0 0">仍待实测：演示用的 Security Key 能否调用日志 / 统计接口（需要 logs、analytics 权限范围）；红队 Scan ID 的取法官方文档未写，按地址栏推断。</p>
         </details>
       </section>
 
@@ -545,38 +549,13 @@
   </div>
 </div>
 
-<!-- Self-check modal -->
-<div class="modal" id="selfModal">
-  <div class="card sc" style="padding:0">
-    <div class="sc-head">
-      <div><div class="sc-title">演示前自检</div><div class="small muted" id="scSummary">检测中…</div></div>
-      <button class="iconbtn" id="selfX">✕</button>
-    </div>
-    <div class="sc-sec">
-      <div class="sc-h">① 实时链路</div>
-      <div id="selfBody"></div>
-    </div>
-    <div class="sc-sec">
-      <div class="sc-h">② 离线回放兜底 <span class="small muted" id="recInfo"></span></div>
-      <div class="row">
-        <button class="primary" id="btnPrerec">一键预录制全部场景</button>
-        <div class="pbar"><div id="prerecBar"></div></div>
-        <span class="small muted" id="prerecMsg">约 1–2 分钟（3 路并行）；预算场景在现场演示时自动录制</span>
-      </div>
-      <div id="prerecList"></div>
-    </div>
-    <div class="sc-foot">
-      <span class="small muted">KOI / 红队为快照数据，演示前请手动打开链接确认控制台已登录</span>
-      <span class="spacer"></span>
-      <button id="selfRerun">重新检测</button>
-      <button id="selfClose" class="primary">完成</button>
-    </div>
-  </div>
-</div>
-
+<script src="i18n.js"></script>
+<script src="shell.js"></script>
 <script src="demo.js"></script>
 <script src="settings-panel.js"></script>
 <script src="monitor-panel.js"></script>
+<script src="coverage.js"></script>
 <script src="dashboard.js"></script>
+<script src="report.js"></script>
 </body>
 </html>
