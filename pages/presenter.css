@@ -1,0 +1,33 @@
+/* 演讲者窗口 */
+body.pres { margin: 0; padding: 0 0 16px; font-size: 15px; display: block; }
+.ph { display: flex; align-items: center; gap: 14px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.pk { font-size: 11.5px; letter-spacing: .6px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+.pt { font-size: 22px; font-weight: 700; margin-top: 2px; }
+.clock { text-align: right; min-width: 92px; }
+.cl { font-size: 11.5px; color: var(--muted); }
+.cv2 { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cv2.over { color: var(--amber); }
+.cs { font-size: 11.5px; color: var(--muted); }
+.pbar2 { height: 4px; background: var(--line); }
+.pbar2 > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.pm { padding: 14px 20px 6px; }
+.pl { font-size: 12px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+.pl:first-child { margin-top: 0; }
+.ptalk { font-size: 19px; line-height: 1.65; padding: 14px 16px; border-left: 5px solid var(--accent); background: var(--panel); border-radius: 8px; box-shadow: var(--shadow); }
+.ptalk b { color: var(--accent); }
+.pnext { font-size: 15px; color: var(--muted); padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; }
+.pnext b { color: var(--text); }
+.pprompts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pprompts span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
+.pf { display: flex; align-items: center; gap: 8px; padding: 12px 20px; }
+.pf button { font-size: 15px; padding: 8px 16px; }
+.steps { display: grid; gap: 4px; padding: 0 20px; }
+.steps .si { display: grid; grid-template-columns: 22px 1fr 70px 70px; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
+.steps .si:hover { background: var(--panel2); }
+.steps .si.on { background: var(--panel); box-shadow: var(--shadow); font-weight: 600; }
+.steps .si .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); font-size: 11px; }
+.steps .si.on .n { background: var(--accent); color: #fff; }
+.steps .si .d { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.steps .si .d.over { color: var(--amber); }
+.pnote { padding: 10px 20px 0; }
+.spacer { flex: 1; }

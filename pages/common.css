@@ -281,3 +281,116 @@ body.dark .sbadge.warn { background: rgba(245,165,36,.15); color: #ffc96b; borde
 @media (max-width: 1500px) { .conn .conn-gw { display: none; } }
 @media (max-width: 1360px) { .crumb .pre { display: none; } #costChip { display: none; } }
 @media (max-width: 1080px) { .sw span.lbl { display: none; } }
+
+/* ================================================================ v1.4 */
+/* 检出类别：图标 + 颜色分组（atk 攻击 / data 数据 / bad 恶意内容 / misc 其他 / meta 判定与动作） */
+.det .di { font-style: normal; margin-right: 4px; font-size: 11px; }
+.det .dk { opacity: .65; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.det-atk  { background: #fdecec; color: #b42318; border-color: #f6c7c7; }
+.det-data { background: #f3ebfd; color: #6e2bbd; border-color: #dcc8f5; }
+.det-bad  { background: #fff1e6; color: #b54708; border-color: #f8d2b0; }
+.det-misc { background: #eef3fb; color: #175cd3; border-color: #cfe0f6; }
+.det-meta { background: var(--panel2); color: var(--muted); border-color: var(--line); }
+body.dark .det-data { background: rgba(155,100,240,.15); color: #c9a8ff; border-color: rgba(155,100,240,.35); }
+body.dark .det-bad  { background: rgba(245,140,60,.15); color: #ffb37a; border-color: rgba(245,140,60,.35); }
+body.dark .det-misc { background: rgba(76,158,255,.12); color: #9cc8ff; border-color: rgba(76,158,255,.3); }
+body.dark .det-meta { background: var(--panel2); color: var(--muted); border-color: var(--line); }
+
+/* 投影模式：放大、加粗、提高对比度，讲解提示照常显示（需要隐藏请同时打开「客户视图」） */
+body.proj main { zoom: 1.22; }
+body.proj { --muted: #4a5664; --line: #c3ccd6; }
+body.proj.dark { --muted: #b4c0cc; --line: #3a4756; --text: #ffffff; }
+body.proj .verdict { font-size: 22px; }
+body.proj .result { border-left-width: 8px !important; }
+body.proj .det { font-size: 14px; font-weight: 600; padding: 4px 12px; border-width: 2px; }
+body.proj .det .di { font-size: 14px; }
+body.proj .big { font-weight: 700; }
+body.proj .content { font-size: 15px; }
+body.proj .meta { font-size: 13.5px; }
+
+/* 跳到设置项时闪一下 */
+@keyframes flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(250,88,45,0); } 30% { box-shadow: 0 0 0 4px rgba(250,88,45,.45); } }
+.flash { animation: flash 1.2s ease 2; border-radius: 6px; }
+a.golink { font-weight: 600; white-space: nowrap; }
+
+/* 总览角标：缺设置时可点 */
+.sbadge.go { cursor: pointer; }
+.sbadge.go:hover { border-color: var(--accent); color: var(--accent); }
+
+/* 自检页 */
+.sc-card { margin-bottom: 14px; }
+.sc-card .sc-h { margin-bottom: 6px; }
+
+/* 场景与话术 */
+.tk { margin-bottom: 12px; }
+.tk-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
+.tk-body { margin-top: 10px; font-size: 14px; line-height: 1.7; }
+.tk-packs { margin-top: 10px; font-size: 13px; display: grid; gap: 6px; }
+.tk-p { display: inline-block; margin: 0 6px 0 4px; padding: 1px 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 12px; cursor: help; }
+
+/* Key 安全 */
+.set-sec { margin-bottom: 14px; }
+.ks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) { .ks-grid { grid-template-columns: 1fr; } }
+label.radio { display: flex; align-items: baseline; gap: 6px; margin: 4px 0; cursor: pointer; font-size: 13px; }
+
+/* ================================================================ v1.5 */
+/* OWASP 标签 */
+.ow { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 600; line-height: 16px;
+  background: #eef3fb; color: #175cd3; border: 1px solid #cfe0f6; vertical-align: 1px; }
+body.dark .ow { background: rgba(76,158,255,.12); color: #9cc8ff; border-color: rgba(76,158,255,.3); }
+
+/* 对比视图 */
+.cmp-hint { margin: 6px 0 12px; padding: 8px 12px; border-radius: 6px; background: var(--panel2); border: 1px dashed var(--line); color: var(--muted); }
+.cmp-row { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-top: 14px; box-shadow: var(--shadow); }
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+@media (max-width: 1100px) { .cmp-grid { grid-template-columns: 1fr; } }
+.cmp-grid .result { margin-top: 6px; }
+.cmp-h { font-weight: 600; font-size: 13px; padding: 4px 0; }
+.cmp-h.open { color: var(--muted); }
+.cmp-h.guard { color: var(--accent); }
+.tag-demo { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 4px; background: #fff4e0; color: #9a5b00; border: 1px solid #f3d39a; margin-left: 4px; }
+body.dark .tag-demo { background: rgba(245,165,36,.15); color: #ffc96b; border-color: rgba(245,165,36,.35); }
+.cmp-v { font-size: 13px; font-weight: 600; }
+.cmp-v.ok { color: var(--green); } .cmp-v.warn { color: var(--amber); }
+.cmp-mm { margin-top: 6px; font-size: 12px; color: var(--amber); }
+body.proj .cmp-v { font-size: 16px; }
+
+/* 本场报告 */
+.rep-opts { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 1000px) { .rep-opts { grid-template-columns: 1fr; } }
+@media print {
+  nav, .top, .no-print, section:not(#s-report) { display: none !important; }
+  .layout { display: block !important; }
+  main { padding: 0 !important; zoom: 1 !important; }
+  body { background: #fff !important; }
+}
+
+/* 中英文切换：英文标签更长，顶栏允许换行，主区域不被撑宽 */
+.layout > div { min-width: 0; }
+.top { flex-wrap: wrap; row-gap: 6px; }
+.iconbtn.langbtn { white-space: nowrap; font-size: 12.5px; font-weight: 600; min-width: 46px; }
+
+/* ================================================================ v1.7 */
+/* 提示词按钮上的小标签 */
+.ptag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; line-height: 16px; background: #f3ebfd; color: #6e2bbd; border: 1px solid #dcc8f5; }
+.ptag.exp { background: #fff4e0; color: #9a5b00; border-color: #f3d39a; }
+body.dark .ptag { background: rgba(155,100,240,.15); color: #c9a8ff; border-color: rgba(155,100,240,.35); }
+body.dark .ptag.exp { background: rgba(245,165,36,.15); color: #ffc96b; border-color: rgba(245,165,36,.35); }
+/* 多轮 / Agent 对话预览 */
+.convbox { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel2); max-height: 320px; overflow: auto; display: grid; gap: 8px; }
+.cv { display: grid; grid-template-columns: 96px 1fr; gap: 8px; font-size: 13px; }
+.cv-r { font-size: 11.5px; font-weight: 600; color: var(--muted); padding-top: 2px; }
+.cv-b { white-space: pre-wrap; word-break: break-word; padding: 6px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.cv-user .cv-b { border-color: #cfe0f6; }
+.cv-tool .cv-b, .cv-tooldef .cv-b { border-color: #f6c7c7; background: #fff8f8; }
+body.dark .cv-tool .cv-b, body.dark .cv-tooldef .cv-b { background: rgba(217,63,68,.08); border-color: rgba(217,63,68,.35); }
+/* 检出但放行 */
+.detallow { margin-top: 8px; font-size: 12.5px; color: var(--amber); }
+.detallow .det { margin: 0 2px; }
+.rep-err { border: 1px solid #f3b4b4; background: #fff6f6; color: #a8262b; border-radius: 8px; padding: 14px 16px; font-size: 13.5px; }
+.rep-err pre { white-space: pre-wrap; font-size: 11.5px; color: #6b2a2d; margin: 8px 0; }
+body.dark .rep-err { background: rgba(217,63,68,.08); border-color: rgba(217,63,68,.35); color: #ff9a9e; }
+body.dark .rep-err pre { color: #ffb8bb; }
+.stalebar { position: sticky; top: 0; z-index: 50; background: #fff1d6; color: #7a4a00; border-bottom: 1px solid #f0c76b; padding: 8px 16px; font-size: 13px; font-weight: 600; }
+body.dark .stalebar { background: #3a2a08; color: #ffd27a; border-color: #6b4d12; }
